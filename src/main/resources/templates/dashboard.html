@@ -1,71 +1,57 @@
 <!DOCTYPE html>
-<html layout:decorate="~{layout}" xmlns:layout="http://www.w3.org/1999/xhtml">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
 <head>
     <title>Dashboard</title>
 </head>
 <body>
 <div layout:fragment="content">
     <h1 class="text-white mb-4">Dashboard</h1>
+
     <div class="row g-4">
-        <!-- Total Balance Card -->
         <div class="col-md-4">
             <div class="glass-card h-100">
                 <h5 class="text-light mb-3">Total Balance</h5>
-                <h2 class="fw-bold text-white">$12,345.67</h2>
-                <p class="text-green-glow">+2.5% from last month</p>
+                <h2 class="fw-bold text-white" th:text="${totalBalance}">$0.00</h2>
+                <p class="text-muted">Current account balance</p>
             </div>
         </div>
-        <!-- Monthly Income Card -->
+
         <div class="col-md-4">
             <div class="glass-card h-100">
                 <h5 class="text-light mb-3">Monthly Income</h5>
-                <h2 class="fw-bold text-green-glow">$4,500.00</h2>
+                <h2 class="fw-bold text-white">$0.00</h2>
                 <p class="text-muted">for <span th:text="${#dates.format(#dates.createNow(), 'MMMM yyyy')}"></span></p>
             </div>
         </div>
-        <!-- Monthly Expenses Card -->
+
         <div class="col-md-4">
             <div class="glass-card h-100">
                 <h5 class="text-light mb-3">Monthly Expenses</h5>
-                <h2 class="fw-bold text-red-glow">$1,234.56</h2>
+                <h2 class="fw-bold text-white">$0.00</h2>
                 <p class="text-muted">for <span th:text="${#dates.format(#dates.createNow(), 'MMMM yyyy')}"></span></p>
             </div>
         </div>
     </div>
 
-    <!-- Recent Transactions -->
     <div class="glass-card mt-4">
-        <h4 class="text-white mb-3">Recent Transactions</h4>
-        <table class="table table-dark table-borderless">
-            <thead>
-            <tr>
-                <th>Date</th>
-                <th>Description</th>
-                <th>Category</th>
-                <th class="text-end">Amount</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr>
-                <td>2024-07-28</td>
-                <td>Spotify Subscription</td>
-                <td>Entertainment</td>
-                <td class="text-end text-red-glow">-$10.99</td>
-            </tr>
-            <tr>
-                <td>2024-07-27</td>
-                <td>Paycheck</td>
-                <td>Income</td>
-                <td class="text-end text-green-glow">+$2,250.00</td>
-            </tr>
-            <tr>
-                <td>2024-07-26</td>
-                <td>Groceries</td>
-                <td>Food</td>
-                <td class="text-end text-red-glow">-$78.50</td>
-            </tr>
-            </tbody>
-        </table>
+        <h4 class="text-white mb-3">Budget Status</h4>
+        <div th:if="${budgetStatus != null and !#lists.isEmpty(budgetStatus)}">
+            <div class="mb-3" th:each="status : ${budgetStatus}">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-white" th:text="${status.categoryName}">Category</span>
+                    <span class="text-muted" th:text="${status.spent + ' / ' + status.limit}">$0 / $0</span>
+                </div>
+                <div class="progress" style="height: 10px; background: rgba(255,255,255,0.1);">
+                    <div class="progress-bar" role="progressbar"
+                         th:style="'width: ' + ${status.percentage} + '%; background: linear-gradient(90deg, #818cf8, #38bdf8);'"
+                         th:attr="aria-valuenow=${status.percentage}, aria-valuemin='0', aria-valuemax='100'">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="text-muted mb-0" th:if="${budgetStatus == null or #lists.isEmpty(budgetStatus)}">No budget data available.</p>
     </div>
 </div>
 </body>

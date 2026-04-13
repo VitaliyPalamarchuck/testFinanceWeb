@@ -9,11 +9,10 @@
 
 <div layout:fragment="content">
     <div class="container-fluid">
-        <h1 class="mb-4">Manage Transactions</h1>
+        <h1 class="mb-4 text-white">Manage Transactions</h1>
 
-        <!-- Add Transaction Form -->
         <div class="glass-card p-4 mb-4">
-            <h5 class="mb-3">Add New Transaction</h5>
+            <h5 class="mb-3 text-white">Add New Transaction</h5>
             <form id="transactionForm" th:action="@{/transactions}" th:object="${newTransaction}" method="post">
                 <div class="row g-3 align-items-end">
                     <div class="col-md-3">
@@ -31,7 +30,8 @@
                     <div class="col-md-2">
                         <label for="type" class="form-label">Type</label>
                         <select class="form-select" id="type" th:field="*{type}" required>
-                            <option th:each="t : ${T(org.example.financeapp.model.Transaction.TransactionType).values()}" th:value="${t}" th:text="${t.name()}"></option>
+                            <option th:each="t : ${T(org.example.financeapp.model.Transaction.TransactionType).values()}"
+                                    th:value="${t}" th:text="${t.name()}"></option>
                         </select>
                     </div>
                     <div class="col-md-2">
@@ -46,15 +46,13 @@
                     </div>
                 </div>
                 <div id="riskAlert" class="alert alert-danger mt-3 d-none" role="alert">
-                    <i class="fa-solid fa-triangle-exclamation me-2"></i>
                     <strong>Risk Alert:</strong> This spending may exceed your budget for this category.
                 </div>
             </form>
         </div>
 
-        <!-- Transaction History Table -->
         <div class="glass-card p-4">
-            <h5 class="mb-3">Transaction History</h5>
+            <h5 class="mb-3 text-white">Transaction History</h5>
             <div class="table-responsive">
                 <table class="table table-dark table-hover">
                     <thead>

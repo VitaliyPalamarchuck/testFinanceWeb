@@ -34,7 +34,6 @@ public class DashboardController {
 
         model.addAttribute("totalBalance", totalBalance);
         model.addAttribute("budgetStatus", budgetStatus);
-        // model.addAttribute("recentTransactions", transactionRepository.findTop5ByUserIdOrderByDateDesc(user.getId()));
 
         return "dashboard";
     }
