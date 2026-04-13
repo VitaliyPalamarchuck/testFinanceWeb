@@ -1,8 +1,11 @@
 package org.example.financeapp.controller;
 
+import org.example.financeapp.model.Budget;
 import org.example.financeapp.model.User;
 import org.example.financeapp.model.dto.BudgetStatusDTO;
+import org.example.financeapp.repository.BudgetRepository;
 import org.example.financeapp.repository.UserRepository;
+import org.example.financeapp.service.CurrencyService;
 import org.example.financeapp.service.FinanceService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -18,10 +21,17 @@ public class DashboardController {
 
     private final FinanceService financeService;
     private final UserRepository userRepository;
+    private final BudgetRepository budgetRepository;
+    private final CurrencyService currencyService;
 
-    public DashboardController(FinanceService financeService, UserRepository userRepository) {
+    public DashboardController(FinanceService financeService,
+                               UserRepository userRepository,
+                               BudgetRepository budgetRepository,
+                               CurrencyService currencyService) {
         this.financeService = financeService;
         this.userRepository = userRepository;
+        this.budgetRepository = budgetRepository;
+        this.currencyService = currencyService;
     }
 
     @GetMapping({"/", "/dashboard"})
@@ -29,11 +39,32 @@ public class DashboardController {
         User user = userRepository.findByUsername(userDetails.getUsername())
                 .orElseThrow(() -> new IllegalStateException("Authenticated user not found in database"));
 
-        BigDecimal totalBalance = financeService.calculateTotalBalance(user.getId());
+        String userCurrency = user.getCurrency() == null ? "UAH" : user.getCurrency();
+
+        BigDecimal totalBalanceUah = financeService.calculateTotalBalance(user.getId());
+        BigDecimal incomeUah = financeService.calculateTotalIncome(user.getId());
+        BigDecimal expensesUah = financeService.calculateTotalExpenses(user.getId());
+
+        BigDecimal totalBalance = currencyService.convert(totalBalanceUah, "UAH", userCurrency);
+        BigDecimal income = currencyService.convert(incomeUah, "UAH", userCurrency);
+        BigDecimal expenses = currencyService.convert(expensesUah, "UAH", userCurrency);
+
         List<BudgetStatusDTO> budgetStatus = financeService.getBudgetStatus(user.getId());
+        List<BudgetStatusDTO> convertedBudgetStatus = budgetStatus.stream()
+                .map(status -> new BudgetStatusDTO(
+                        status.getCategoryName(),
+                        currencyService.convert(status.getLimit(), "UAH", userCurrency),
+                        currencyService.convert(status.getSpent(), "UAH", userCurrency),
+                        status.getPercentage(),
+                        status.getStatusColor()
+                ))
+                .toList();
 
         model.addAttribute("totalBalance", totalBalance);
-        model.addAttribute("budgetStatus", budgetStatus);
+        model.addAttribute("income", income);
+        model.addAttribute("expenses", expenses);
+        model.addAttribute("budgetStatus", convertedBudgetStatus);
+        model.addAttribute("userCurrency", userCurrency);
 
         return "dashboard";
     }

@@ -40,6 +40,30 @@ public class FinanceService {
         return total;
     }
 
+    public BigDecimal calculateTotalIncome(Long userId) {
+        List<Transaction> transactions = transactionRepository.findByUserId(userId);
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (Transaction transaction : transactions) {
+            if (transaction.getType() == Transaction.TransactionType.INCOME) {
+                total = total.add(transaction.getAmount());
+            }
+        }
+        return total;
+    }
+
+    public BigDecimal calculateTotalExpenses(Long userId) {
+        List<Transaction> transactions = transactionRepository.findByUserId(userId);
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (Transaction transaction : transactions) {
+            if (transaction.getType() == Transaction.TransactionType.EXPENSE) {
+                total = total.add(transaction.getAmount());
+            }
+        }
+        return total;
+    }
+
     public List<BudgetStatusDTO> getBudgetStatus(Long userId) {
         LocalDate today = LocalDate.now();
         List<Budget> budgets = budgetRepository.findByUserId(userId).stream()

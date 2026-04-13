@@ -13,7 +13,10 @@
         <div class="col-md-4">
             <div class="glass-card h-100">
                 <h5 class="text-light mb-3">Total Balance</h5>
-                <h2 class="fw-bold text-white" th:text="${totalBalance}">$0.00</h2>
+                <h2 class="fw-bold text-white">
+                    <span th:text="${userCurrency}">UAH</span>
+                    <span th:text="${totalBalance}">0.00</span>
+                </h2>
                 <p class="text-muted">Current account balance</p>
             </div>
         </div>
@@ -21,7 +24,10 @@
         <div class="col-md-4">
             <div class="glass-card h-100">
                 <h5 class="text-light mb-3">Monthly Income</h5>
-                <h2 class="fw-bold text-white">$0.00</h2>
+                <h2 class="fw-bold text-white">
+                    <span th:text="${userCurrency}">UAH</span>
+                    <span th:text="${income}">0.00</span>
+                </h2>
                 <p class="text-muted">for <span th:text="${#dates.format(#dates.createNow(), 'MMMM yyyy')}"></span></p>
             </div>
         </div>
@@ -29,7 +35,10 @@
         <div class="col-md-4">
             <div class="glass-card h-100">
                 <h5 class="text-light mb-3">Monthly Expenses</h5>
-                <h2 class="fw-bold text-white">$0.00</h2>
+                <h2 class="fw-bold text-white">
+                    <span th:text="${userCurrency}">UAH</span>
+                    <span th:text="${expenses}">0.00</span>
+                </h2>
                 <p class="text-muted">for <span th:text="${#dates.format(#dates.createNow(), 'MMMM yyyy')}"></span></p>
             </div>
         </div>
@@ -41,7 +50,10 @@
             <div class="mb-3" th:each="status : ${budgetStatus}">
                 <div class="d-flex justify-content-between mb-1">
                     <span class="text-white" th:text="${status.categoryName}">Category</span>
-                    <span class="text-muted" th:text="${status.spent + ' / ' + status.limit}">$0 / $0</span>
+                    <span class="text-muted">
+                        <span th:text="${userCurrency}">UAH</span>
+                        <span th:text="${status.spent + ' / ' + status.limit}">0 / 0</span>
+                    </span>
                 </div>
                 <div class="progress" style="height: 10px; background: rgba(255,255,255,0.1);">
                     <div class="progress-bar" role="progressbar"
