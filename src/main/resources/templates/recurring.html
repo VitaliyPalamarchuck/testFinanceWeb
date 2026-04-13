@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Recurring Payments</title>
+</head>
+<body>
+
+<div layout:fragment="content">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Recurring Payments</h1>
+            <button class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>Create New Template</button>
+        </div>
+
+        <div class="row">
+            <!-- Mock Recurring Payment Card 1: Netflix -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="mb-1">Netflix</h5>
+                            <div class="fs-2 fw-bold text-neon-red">-$15.49</div>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckChecked1" checked>
+                            <label class="form-check-label" for="flexSwitchCheckChecked1">Active</label>
+                        </div>
+                    </div>
+                    <hr class="border-light">
+                    <div class="d-flex justify-content-between text-white-50">
+                        <span>Next Billing:</span>
+                        <span>Dec 15, 2023</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mock Recurring Payment Card 2: Gym Membership -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="mb-1">Gym Membership</h5>
+                            <div class="fs-2 fw-bold text-neon-red">-$40.00</div>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckChecked2" checked>
+                            <label class="form-check-label" for="flexSwitchCheckChecked2">Active</label>
+                        </div>
+                    </div>
+                    <hr class="border-light">
+                    <div class="d-flex justify-content-between text-white-50">
+                        <span>Next Billing:</span>
+                        <span>Dec 20, 2023</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mock Recurring Payment Card 3: Rent -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="mb-1">Apartment Rent</h5>
+                            <div class="fs-2 fw-bold text-neon-red">-$1,200.00</div>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckChecked3" checked>
+                            <label class="form-check-label" for="flexSwitchCheckChecked3">Active</label>
+                        </div>
+                    </div>
+                    <hr class="border-light">
+                    <div class="d-flex justify-content-between text-white-50">
+                        <span>Next Billing:</span>
+                        <span>Jan 01, 2024</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mock Recurring Payment Card 4: Inactive -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="glass-card p-4 opacity-50">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="mb-1">Old Service</h5>
+                            <div class="fs-2 fw-bold">-$25.00</div>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckChecked4">
+                            <label class="form-check-label" for="flexSwitchCheckChecked4">Inactive</label>
+                        </div>
+                    </div>
+                    <hr class="border-light">
+                    <div class="d-flex justify-content-between text-white-50">
+                        <span>Next Billing:</span>
+                        <span>N/A</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

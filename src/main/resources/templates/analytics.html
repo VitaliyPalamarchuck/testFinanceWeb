@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Analytics</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div layout:fragment="content">
+    <div class="container-fluid">
+        <h1 class="mb-4">Financial Analytics</h1>
+
+        <div class="row">
+            <!-- Expenses by Category (Doughnut Chart) -->
+            <div class="col-lg-6 mb-4">
+                <div class="glass-card p-4">
+                    <h5 class="mb-3">Expenses by Category</h5>
+                    <canvas id="expenseDoughnutChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Income vs Expenses (Bar Chart) -->
+            <div class="col-lg-6 mb-4">
+                <div class="glass-card p-4">
+                    <h5 class="mb-3">Income vs. Expenses</h5>
+                    <canvas id="incomeExpenseBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Chart.js Global Styling for Dark Theme ---
+            Chart.defaults.color = 'rgba(226, 232, 240, 0.8)'; // Light text for labels
+            Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)'; // Grid line color
+
+            // --- 1. Doughnut Chart: Expenses by Category ---
+            const doughnutCtx = document.getElementById('expenseDoughnutChart').getContext('2d');
+            new Chart(doughnutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Groceries', 'Auto', 'Entertainment', 'Utilities', 'Health'],
+                    datasets: [{
+                        label: 'Expenses',
+                        data: [450.75, 220.50, 125.00, 180.25, 75.50], // Mock data
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.5)',  // Neon Blue
+                            'rgba(239, 68, 68, 0.5)',   // Neon Red
+                            'rgba(245, 158, 11, 0.5)',  // Neon Amber
+                            'rgba(139, 92, 246, 0.5)',  // Neon Violet
+                            'rgba(22, 163, 74, 0.5)'   // Neon Green
+                        ],
+                        borderColor: [
+                            '#3b82f6',
+                            '#ef4444',
+                            '#f59e0b',
+                            '#8b5cf6',
+                            '#16a34a'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: false,
+                            text: 'Expenses by Category'
+                        }
+                    }
+                }
+            });
+
+            // --- 2. Bar Chart: Income vs Expenses ---
+            const barCtx = document.getElementById('incomeExpenseBarChart').getContext('2d');
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['October', 'November', 'December', 'January'], // Mock data
+                    datasets: [{
+                        label: 'Income',
+                        data: [5000, 5200, 5500, 5300],
+                        backgroundColor: 'rgba(34, 197, 94, 0.5)', // Translucent Neon Green
+                        borderColor: '#22c55e',
+                        borderWidth: 1
+                    }, {
+                        label: 'Expenses',
+                        data: [4200, 4500, 4800, 4600],
+                        backgroundColor: 'rgba(239, 68, 68, 0.5)', // Translucent Neon Red
+                        borderColor: '#ef4444',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</div>
+
+</body>
+</html>
