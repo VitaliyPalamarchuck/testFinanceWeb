@@ -8,10 +8,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.Month;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @Transactional
@@ -23,8 +25,20 @@ public class AnalyticsService {
         this.transactionRepository = transactionRepository;
     }
 
-    public List<CategoryChartDTO> getExpenseByCategory(Long userId) {
-        return transactionRepository.findByUserId(userId).stream()
+    private Stream<Transaction> filterTransactionsByDate(Long userId, LocalDate startDate, LocalDate endDate) {
+        Stream<Transaction> transactions = transactionRepository.findByUserId(userId).stream();
+
+        if (startDate != null) {
+            transactions = transactions.filter(t -> !t.getDate().isBefore(startDate));
+        }
+        if (endDate != null) {
+            transactions = transactions.filter(t -> !t.getDate().isAfter(endDate));
+        }
+        return transactions;
+    }
+
+    public List<CategoryChartDTO> getExpenseByCategory(Long userId, LocalDate startDate, LocalDate endDate) {
+        return filterTransactionsByDate(userId, startDate, endDate)
                 .filter(t -> t.getType() == Transaction.TransactionType.EXPENSE)
                 .filter(t -> t.getCategory() != null)
                 .collect(Collectors.groupingBy(
@@ -38,8 +52,8 @@ public class AnalyticsService {
                 .toList();
     }
 
-    public List<CategoryChartDTO> getIncomeByCategory(Long userId) {
-        return transactionRepository.findByUserId(userId).stream()
+    public List<CategoryChartDTO> getIncomeByCategory(Long userId, LocalDate startDate, LocalDate endDate) {
+        return filterTransactionsByDate(userId, startDate, endDate)
                 .filter(t -> t.getType() == Transaction.TransactionType.INCOME)
                 .filter(t -> t.getCategory() != null)
                 .collect(Collectors.groupingBy(
@@ -53,11 +67,11 @@ public class AnalyticsService {
                 .toList();
     }
 
-    public List<MonthlySummaryDTO> getMonthlySummary(Long userId) {
+    public List<MonthlySummaryDTO> getMonthlySummary(Long userId, LocalDate startDate, LocalDate endDate) {
         Map<String, BigDecimal> incomeByMonth = new LinkedHashMap<>();
         Map<String, BigDecimal> expenseByMonth = new LinkedHashMap<>();
 
-        transactionRepository.findByUserId(userId).forEach(t -> {
+        filterTransactionsByDate(userId, startDate, endDate).forEach(t -> {
             String monthLabel = Month.of(t.getDate().getMonthValue())
                     .getDisplayName(TextStyle.SHORT, Locale.ENGLISH) + " " + t.getDate().getYear();
 
