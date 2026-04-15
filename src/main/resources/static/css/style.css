@@ -51,7 +51,32 @@ a {
     box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
 }
 
-a {
-    color: #c7d2fe;
+.debt-progress {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.25);
 }
->>>>>>> REPLACE
+
+.debt-progress .progress-bar {
+    border-radius: 999px;
+    transition: width 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.debt-progress .bg-success {
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+}
+
+.debt-progress .bg-info {
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
+.debt-progress .bg-warning {
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+}
+
+.debt-progress .bg-danger {
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
+}
+
