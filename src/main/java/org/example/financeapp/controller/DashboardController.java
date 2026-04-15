@@ -21,16 +21,13 @@ public class DashboardController {
 
     private final FinanceService financeService;
     private final UserRepository userRepository;
-    private final BudgetRepository budgetRepository;
     private final CurrencyService currencyService;
 
     public DashboardController(FinanceService financeService,
                                UserRepository userRepository,
-                               BudgetRepository budgetRepository,
                                CurrencyService currencyService) {
         this.financeService = financeService;
         this.userRepository = userRepository;
-        this.budgetRepository = budgetRepository;
         this.currencyService = currencyService;
     }
 
@@ -56,7 +53,11 @@ public class DashboardController {
                         currencyService.convert(status.getLimit(), "UAH", userCurrency),
                         currencyService.convert(status.getSpent(), "UAH", userCurrency),
                         status.getPercentage(),
-                        status.getStatusColor()
+                        status.getStatusColor(),
+                        status.getMonth(),
+                        status.getYear(),
+                        status.getPeriodStart(),
+                        status.getPeriodEnd()
                 ))
                 .toList();
 

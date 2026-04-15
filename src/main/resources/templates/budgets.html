@@ -11,6 +11,10 @@
     <div class="container-fluid">
         <h1 class="mb-4 text-white">Budgets</h1>
 
+        <div th:if="${param.error}" class="alert alert-danger">
+            Income categories are not allowed for budgets.
+        </div>
+
         <div class="row g-4">
             <div class="col-lg-5">
                 <div class="glass-card p-4">
@@ -20,7 +24,7 @@
                         <div class="mb-3">
                             <label for="category" class="form-label">Category</label>
                             <select class="form-select" id="category" th:field="*{category.id}" required>
-                                <option value="">-- Select category --</option>
+                                <option value="">-- Select expense category --</option>
                                 <option th:each="cat : ${categories}"
                                         th:value="${cat.id}"
                                         th:text="${cat.name + ' (' + cat.type.name() + ')'}"></option>
@@ -31,10 +35,11 @@
                             <div class="col-4">
                                 <label for="month" class="form-label">Month</label>
                                 <select class="form-select" id="month" th:field="*{month}" required>
-                                    <option th:each="m : ${#numbers.sequence(1, 12)}"
-                                            th:value="${m}"
-                                            th:text="${m}"
-                                            th:selected="${m == currentMonth}"></option>
+                                    <option th:each="entry : ${monthOptions.entrySet()}"
+                                            th:value="${entry.key}"
+                                            th:text="${entry.key + ' - ' + entry.value}"
+                                            th:selected="${entry.key == currentMonth}">
+                                    </option>
                                 </select>
                             </div>
 
@@ -80,15 +85,14 @@
                                 <th class="text-end">Limit</th>
                                 <th class="text-end">Spent</th>
                                 <th class="text-end">Remaining</th>
+                                <th>Actions</th>
                             </tr>
                             </thead>
                             <tbody>
                             <tr th:each="budget : ${budgets}">
                                 <td th:text="${budget.category.name}">Groceries</td>
                                 <td>
-                                    <span class="badge"
-                                          th:classappend="${budget.category.type.name() == 'INCOME' ? ' bg-success' : ' bg-danger'}"
-                                          th:text="${budget.category.type.name()}">EXPENSE</span>
+                                    <span class="badge bg-danger" th:text="${budget.category.type.name()}">EXPENSE</span>
                                 </td>
                                 <td th:text="${budget.month}">1</td>
                                 <td th:text="${budget.year}">2026</td>
@@ -98,15 +102,23 @@
                                 </td>
                                 <td class="text-end">
                                     <span th:text="${userCurrency}">UAH</span>
-                                    <span th:text="${@currencyService.convert(@budgetController.getSpentForBudget(budget), 'UAH', userCurrency)}">0.00</span>
+                                    <span th:text="${@budgetController.getSpentForBudget(budget)}">0.00</span>
                                 </td>
                                 <td class="text-end">
                                     <span th:text="${userCurrency}">UAH</span>
-                                    <span th:text="${@currencyService.convert(@budgetController.getRemainingForBudget(budget), 'UAH', userCurrency)}">0.00</span>
+                                    <span th:text="${@budgetController.getRemainingForBudget(budget)}">0.00</span>
+                                </td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-light me-2"
+                                       th:href="@{/budgets/edit(id=${budget.id})}">Edit</a>
+                                    <form th:action="@{/budgets/delete}" method="post" style="display:inline;">
+                                        <input type="hidden" name="id" th:value="${budget.id}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(budgets)}">
-                                <td colspan="7" class="text-center text-white-50">No budgets created yet.</td>
+                                <td colspan="8" class="text-center text-white-50">No budgets created yet.</td>
                             </tr>
                             </tbody>
                         </table>

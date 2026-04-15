@@ -28,54 +28,35 @@ public class FinanceService {
     }
 
     public BigDecimal calculateTotalBalance(Long userId) {
-        List<Transaction> transactions = transactionRepository.findByUserId(userId);
-        BigDecimal total = BigDecimal.ZERO;
-        for (Transaction transaction : transactions) {
-            if (transaction.getType() == Transaction.TransactionType.INCOME) {
-                total = total.add(transaction.getAmount());
-            } else {
-                total = total.subtract(transaction.getAmount());
-            }
-        }
-        return total;
+        BigDecimal income = calculateTotalIncome(userId);
+        BigDecimal expenses = calculateTotalExpenses(userId);
+        return income.subtract(expenses);
     }
 
     public BigDecimal calculateTotalIncome(Long userId) {
-        List<Transaction> transactions = transactionRepository.findByUserId(userId);
-        BigDecimal total = BigDecimal.ZERO;
-
-        for (Transaction transaction : transactions) {
-            if (transaction.getType() == Transaction.TransactionType.INCOME) {
-                total = total.add(transaction.getAmount());
-            }
-        }
-        return total;
+        return transactionRepository.findByUserId(userId).stream()
+                .filter(t -> t.getType() == Transaction.TransactionType.INCOME)
+                .map(Transaction::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public BigDecimal calculateTotalExpenses(Long userId) {
-        List<Transaction> transactions = transactionRepository.findByUserId(userId);
-        BigDecimal total = BigDecimal.ZERO;
-
-        for (Transaction transaction : transactions) {
-            if (transaction.getType() == Transaction.TransactionType.EXPENSE) {
-                total = total.add(transaction.getAmount());
-            }
-        }
-        return total;
+        return transactionRepository.findByUserId(userId).stream()
+                .filter(t -> t.getType() == Transaction.TransactionType.EXPENSE)
+                .map(Transaction::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public List<BudgetStatusDTO> getBudgetStatus(Long userId) {
-        LocalDate today = LocalDate.now();
-        List<Budget> budgets = budgetRepository.findByUserId(userId).stream()
-                .filter(b -> b.getYear() == today.getYear() && b.getMonth() == today.getMonthValue())
-                .toList();
+        List<Budget> budgets = budgetRepository.findByUserId(userId);
 
         return budgets.stream().map(budget -> {
             List<Transaction> monthTransactions = transactionRepository.findByUserId(userId).stream()
-                    .filter(t -> t.getCategory().equals(budget.getCategory()) &&
-                                 t.getDate().getMonthValue() == today.getMonthValue() &&
-                                 t.getDate().getYear() == today.getYear() &&
-                                 t.getType() == Transaction.TransactionType.EXPENSE)
+                    .filter(t -> t.getCategory() != null)
+                    .filter(t -> t.getCategory().getId().equals(budget.getCategory().getId()))
+                    .filter(t -> t.getDate().getMonthValue() == budget.getMonth())
+                    .filter(t -> t.getDate().getYear() == budget.getYear())
+                    .filter(t -> t.getType() == Transaction.TransactionType.EXPENSE)
                     .toList();
 
             BigDecimal currentSpending = monthTransactions.stream()
@@ -97,12 +78,19 @@ public class FinanceService {
                 statusColor = "success";
             }
 
+            LocalDate periodStart = LocalDate.of(budget.getYear(), budget.getMonth(), 1);
+            LocalDate periodEnd = periodStart.withDayOfMonth(periodStart.lengthOfMonth());
+
             return new BudgetStatusDTO(
                     budget.getCategory().getName(),
                     budget.getLimitAmount(),
                     currentSpending,
                     usagePercentage,
-                    statusColor
+                    statusColor,
+                    budget.getMonth(),
+                    budget.getYear(),
+                    periodStart,
+                    periodEnd
             );
         }).collect(Collectors.toList());
     }
@@ -121,10 +109,11 @@ public class FinanceService {
                 Budget budget = budgetOpt.get();
                 List<Transaction> monthTransactions = transactionRepository.findByUserId(transaction.getUser().getId())
                         .stream()
-                        .filter(t -> t.getCategory().equals(transaction.getCategory()) &&
-                                     t.getDate().getMonthValue() == date.getMonthValue() &&
-                                     t.getDate().getYear() == date.getYear() &&
-                                     t.getType() == Transaction.TransactionType.EXPENSE)
+                        .filter(t -> t.getCategory() != null)
+                        .filter(t -> t.getCategory().getId().equals(transaction.getCategory().getId()))
+                        .filter(t -> t.getDate().getMonthValue() == date.getMonthValue())
+                        .filter(t -> t.getDate().getYear() == date.getYear())
+                        .filter(t -> t.getType() == Transaction.TransactionType.EXPENSE)
                         .toList();
 
                 BigDecimal currentSpending = monthTransactions.stream()

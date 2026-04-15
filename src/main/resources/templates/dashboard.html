@@ -55,16 +55,21 @@
                         <span th:text="${status.spent + ' / ' + status.limit}">0 / 0</span>
                     </span>
                 </div>
-                <div class="progress" style="height: 10px; background: rgba(255,255,255,0.1);">
-                    <div class="progress-bar" role="progressbar"
-                         th:style="'width: ' + ${status.percentage} + '%; background: linear-gradient(90deg, #818cf8, #38bdf8);'"
+
+                <div class="d-flex justify-content-between mb-1 text-muted small">
+                    <span th:text="${#temporals.format(status.periodStart, 'd MMMM yyyy')}">1 April 2026</span>
+                    <span th:text="${#temporals.format(status.periodEnd, 'd MMMM yyyy')}">30 April 2026</span>
+                </div>
+
+                <div class="progress budget-progress">
+                    <div class="progress-bar budget-progress-bar"
+                         role="progressbar"
+                         th:classappend="${status.percentage > 99 ? ' bg-danger' : (status.percentage > 80 ? ' bg-warning' : (status.percentage > 60 ? ' bg-info' : ' bg-primary'))}"
+                         th:style="'width: ' + ${status.percentage} + '%; background: ' + (${status.percentage} > 99 ? 'linear-gradient(90deg, #ef4444, #dc2626)' : (${status.percentage} > 80 ? 'linear-gradient(90deg, #f59e0b, #ef4444)' : (${status.percentage} > 60 ? 'linear-gradient(90deg, #38bdf8, #3b82f6)' : 'linear-gradient(90deg, #22c55e, #06b6d4)'))) + '; box-shadow: 0 0 10px rgba(255,255,255,0.08);'"
                          th:attr="aria-valuenow=${status.percentage}, aria-valuemin='0', aria-valuemax='100'">
                     </div>
                 </div>
             </div>
         </div>
-        <p class="text-muted mb-0" th:if="${budgetStatus == null or #lists.isEmpty(budgetStatus)}">No budget data available.</p>
-    </div>
+    <p class="text-muted mb-0" th:if="${budgetStatus == null or #lists.isEmpty(budgetStatus)}">No budget data available.</p>
 </div>
-</body>
-</html>
