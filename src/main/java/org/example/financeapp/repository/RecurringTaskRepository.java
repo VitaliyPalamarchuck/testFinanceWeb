@@ -7,6 +7,6 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface RecurringTaskRepository extends JpaRepository<RecurringTask, Long> {
+    List<RecurringTask> findByActiveTrueAndNextRunDateLessThanEqual(LocalDate date);
     List<RecurringTask> findByUserId(Long userId);
-    List<RecurringTask> findByNextRunDate(LocalDate date);
 }

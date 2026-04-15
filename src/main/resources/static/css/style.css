@@ -80,3 +80,19 @@ a {
     box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
 }
 
+
+.recurring-item {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(10px);
+}
+
+.recurring-meta {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+

@@ -16,31 +16,46 @@ public class RecurringTask {
     private Long id;
 
     @Column(nullable = false)
-    private String name;
+    private String title;
 
     @Column(nullable = false)
     private BigDecimal amount;
+
+    @Column(nullable = false)
+    private String currency = "UAH";
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Transaction.TransactionType type;
 
-    @Column(nullable = false)
-    private LocalDate nextRunDate;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Frequency frequency;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
+
+    @Column(nullable = false)
+    private LocalDate startDate;
+
+    @Column(nullable = false)
+    private LocalDate endDate;
+
+    @Column(nullable = false)
+    private int intervalValue = 1;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private IntervalUnit intervalUnit = IntervalUnit.MONTHS;
+
+    @Column(nullable = false)
+    private LocalDate nextRunDate;
+
+    @Column(nullable = false)
+    private boolean active = true;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    public enum Frequency {
-        MONTHLY, QUARTERLY, ANNUALLY
+    public enum IntervalUnit {
+        DAYS, WEEKS, MONTHS, YEARS
     }
 }
