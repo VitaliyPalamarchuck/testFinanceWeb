@@ -96,3 +96,12 @@ a {
     gap: 0.25rem;
 }
 
+.analytics-chart-scroll {
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+}
+
+.analytics-chart-wrapper {
+    min-width: 700px;
+    height: 380px;
+}
